@@ -5,7 +5,7 @@ import type {Pend,State} from './types';
 
 export type Sheet=
   |{k:'food';meal:string}|{k:'sport';p:Pend;n:number}|{k:'workout'}|{k:'muscle';m:string}
-  |{k:'lvl';ups:[string,number][]}|{k:'peso'}|{k:'reset'}|{k:'import';data:State};
+  |{k:'lvl';ups:[string,number][]}|{k:'detail';i:number}|{k:'peso'}|{k:'reset'}|{k:'import';data:State};
 interface UI{tab:string;sub:string|null;ptab:'resumen'|'peso';sheet:Sheet|null;toast:string;toastOn:boolean;nav:number}
 
 let U:UI={tab:'inicio',sub:null,ptab:'resumen',sheet:null,toast:'',toastOn:false,nav:0};

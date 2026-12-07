@@ -102,3 +102,7 @@ nav button{font-size:11.5px}
 .top{padding-top:calc(16px + env(safe-area-inset-top))}
 html{-webkit-text-size-adjust:100%}
 body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+
+/* ── Modo entreno: columna extra para eliminar una serie ── */
+.set{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 44px 30px;gap:6px}
+.x.del{width:30px;height:40px;font-size:18px;padding:0}

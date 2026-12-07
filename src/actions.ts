@@ -23,7 +23,8 @@ export function finishWorkout(){
   const r=R(a.r),sets=a.done.flat().filter(x=>x.ok).length;
   if(!sets){toast('Marca al menos una serie');return}
   const before=stats(S.workouts);
-  mutate(s=>{s.workouts.push({date:today(),r:a.r,min:Math.max(1,Math.round((Date.now()-a.t0)/60000)),sets,ex:(r?r.ex:[]).map((e,i):[string,number]=>[e[0],a.done[i].filter(x=>x.ok).length]).filter(e=>e[1])});s.active=null});
+  mutate(s=>{s.workouts.push({date:today(),r:a.r,min:Math.max(1,Math.round((Date.now()-a.t0)/60000)),sets,ex:(r?r.ex:[]).map((e,i):[string,number]=>[e[0],a.done[i].filter(x=>x.ok).length]).filter(e=>e[1]),
+    det:(r?r.ex:[]).map((e,i):[string,[number,number][]]=>[e[0],a.done[i].filter(x=>x.ok).map((x):[number,number]=>[x.kg,x.reps])]).filter(e=>e[1].length)});s.active=null});
   go('cuerpo');
   if(!showLevelUps(before))toast('¡Entreno guardado! Mira tu cuerpo');
 }

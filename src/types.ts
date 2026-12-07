@@ -4,7 +4,7 @@ export type Food=[name:string,kcal:number,p:number,c:number,f:number,grams:numbe
 export interface Sport{id:string;n:string;met:number;u:'km'|'m'|null;pace?:'km'|'100m'|'kmh';i:string}
 export interface Item{n:string;g:number}
 export interface DayLog{meals:Record<string,Item[]>;water:number}
-export interface Workout{date:string;r?:string;sport?:string;min:number;sets?:number;ex?:[string,number][];dist?:number;kcal?:number;hr?:number;elev?:number;title?:string}
+export interface Workout{date:string;r?:string;sport?:string;min:number;sets?:number;ex?:[string,number][];/** kg y reps de cada serie hecha, por ejercicio */det?:[string,[kg:number,reps:number][]][];dist?:number;kcal?:number;hr?:number;elev?:number;title?:string}
 export interface SetState{ok:boolean;kg:number;reps:number}
 export interface Active{r:string;t0:number;done:SetState[][]}
 export interface Goals{kcal:number;p:number;c:number;f:number;weekly:number;water:number}

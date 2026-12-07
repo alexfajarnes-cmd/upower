@@ -2,9 +2,9 @@
 import {useEffect,useState} from 'react';
 import type {FormEvent} from 'react';
 import {ROUTINES,FOODS,MEALS,SPORTS,MUS,LC} from '../data';
-import {SheetHead} from '../common';
+import {SheetHead,Icon} from '../common';
 import {useData,mutate,getState,replaceState} from '../store';
-import {R,SP,stats,musFor,thr,daysAgo,ensureDay,estKcal,distTxt,paceTxt,today} from '../logic';
+import {R,SP,stats,musFor,thr,daysAgo,ensureDay,estKcal,distTxt,paceTxt,today,wName,wKcal,wDetail,wEx,nf} from '../logic';
 import {go,closeSheet,setPtab,toast} from '../ui';
 import type {Sheet} from '../ui';
 import {finishWorkout,showLevelUps} from '../actions';
@@ -57,16 +57,20 @@ function Timer({t0}:{t0:number}){
 function WorkoutSheet(){
   const S=useData(),a=S.active,r=a&&R(a.r);
   if(!a||!r)return null;
-  const all=a.done.flat();
+  const all=a.done.flat(),[ver,setVer]=useState(0);
+  const addSet=(i:number)=>mutate(s=>{const d=s.active!.done[i],last=d.at(-1);d.push({ok:false,kg:last?last.kg:r.ex[i][3],reps:last?last.reps:parseInt(String(r.ex[i][2]))||0})});
+  const delSet=(i:number,j:number)=>{mutate(s=>{s.active!.done[i].splice(j,1)});setVer(v=>v+1)};
   const edit=(i:number,j:number,k:'kg'|'reps',v:string)=>mutate(s=>{s.active!.done[i][j][k]=+v});
   return <>
     <SheetHead title={r.name} onClose={closeSheet} label="Minimizar"/>
     <Timer t0={a.t0}/><div className="mute" style={{textAlign:'center',marginBottom:8}}>{all.filter(x=>x.ok).length} de {all.length} series hechas</div>
-    {r.ex.map((e,i)=><div className="card" style={{marginTop:12}} key={e[0]}><h3>{e[0]}</h3><div className="set mute" style={{fontSize:12}}><span>Serie</span><span>kg</span><span>Reps</span><span></span></div>
-      {(a.done[i]||[]).map((s,j)=><div className="set" key={j}><span className="mute" style={{textAlign:'center'}}>{j+1}</span>
+    {r.ex.map((e,i)=><div className="card" style={{marginTop:12}} key={e[0]}><h3>{e[0]}</h3><div className="set mute" style={{fontSize:12}}><span>Serie</span><span>kg</span><span>Reps</span><span></span><span></span></div>
+      {(a.done[i]||[]).map((s,j)=><div className="set" key={ver+':'+j}><span className="mute" style={{textAlign:'center'}}>{j+1}</span>
         <input type="number" inputMode="decimal" defaultValue={s.kg} onChange={ev=>edit(i,j,'kg',ev.target.value)} aria-label={'Kilos serie '+(j+1)}/>
         <input type="number" inputMode="numeric" defaultValue={s.reps} onChange={ev=>edit(i,j,'reps',ev.target.value)} aria-label={'Repeticiones serie '+(j+1)}/>
-        <button className={'chk'+(s.ok?' on':'')} onClick={()=>mutate(st=>{const x=st.active!.done[i][j];x.ok=!x.ok})} aria-label="Serie hecha">✓</button></div>)}</div>)}
+        <button className={'chk'+(s.ok?' on':'')} onClick={()=>mutate(st=>{const x=st.active!.done[i][j];x.ok=!x.ok})} aria-label="Serie hecha">✓</button>
+        <button className="x del" onClick={()=>delSet(i,j)} aria-label={'Eliminar serie '+(j+1)}>×</button></div>)}
+      <button className="btn ghost full sm" style={{marginTop:10}} onClick={()=>addSet(i)}><Icon k="plus" style={{width:18}}/> Añadir serie</button></div>)}
     <button className="btn full" style={{marginTop:18}} onClick={finishWorkout}>Terminar entreno</button>
     <button className="btn ghost full" style={{marginTop:10}} onClick={()=>{mutate(s=>{s.active=null});closeSheet()}}>Descartar</button>
   </>;
@@ -83,6 +87,23 @@ function MuscleSheet({k}:{k:string}){
       <div className="bar" style={{marginTop:10}}><i style={{width:(o.L>=10?100:Math.round((o.xp-a)/(b-a)*100))+'%',background:col}}/></div>
       <p className="mute" style={{margin:'10px 0 0'}}>{d===null?'Aún no lo has entrenado.':d===0?'Entrenado hoy.':`Último entreno: hace ${d} ${d===1?'día':'días'}.`}</p></div>
     <h2>Ejercicios que lo suben</h2><div className="list">{ex.length?ex.sort((x,y)=>+y[1]- +x[1]).map(e=><div className="item" key={e[0]}><div className="g"><b>{e[0]}</b><span className="mute">{e[2]} · {e[1]?'principal (+10 por serie)':'ayuda (+4 por serie)'}</span></div></div>):<p className="mute">Ninguna de tus rutinas lo trabaja todavía. Lo sube el cardio.</p>}</div>
+  </>;
+}
+
+const kgTxt=(kg:number)=>kg?nf(kg,Number.isInteger(kg)?0:1)+' kg':'Sin peso';
+function DetailSheet({i}:{i:number}){
+  const S=useData(),w=S.workouts[i];
+  if(!w)return null;
+  const ex=wEx(w);
+  return <>
+    <SheetHead title={w.title||wName(w)} onClose={closeSheet}/>
+    <div className="mute" style={{marginTop:4}}>{new Date(w.date+'T12:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
+    <div className="grid2" style={{marginTop:14}}><div className="card" style={{textAlign:'center'}}><div className="big">{w.min}</div><div className="mute">Minutos</div></div><div className="card" style={{textAlign:'center'}}><div className="big">{wKcal(w)}</div><div className="mute">kcal (estimado)</div></div></div>
+    {w.sport?<div className="card" style={{marginTop:12}}><div className="mute">Resumen</div><b>{wDetail(w)}</b></div>
+    :w.det?<><h2>Series hechas</h2>{w.det.map(([n,sets])=><div className="card" style={{marginTop:12}} key={n}><h3>{n}</h3>
+        {sets.map(([kg,reps],j)=><div className="row sp" style={{marginTop:8}} key={j}><span className="mute">Serie {j+1}</span><b>{kgTxt(kg)} × {reps} reps</b></div>)}</div>)}</>
+    :<><h2>Ejercicios</h2><div className="list">{ex.map(([n,s])=><div className="item" key={n}><div className="g"><b>{n}</b><span className="mute">{s} series</span></div></div>)}</div>
+      <p className="note">Este entreno se guardó antes de que la app apuntara los kilos y repeticiones. Los próximos sí los tendrán.</p></>}
   </>;
 }
 
@@ -131,6 +152,7 @@ export default function SheetBody({sheet}:{sheet:Sheet}){
     case 'workout':return <WorkoutSheet/>;
     case 'muscle':return <MuscleSheet k={sheet.m}/>;
     case 'lvl':return <LevelSheet ups={sheet.ups}/>;
+    case 'detail':return <DetailSheet i={sheet.i}/>;
     case 'peso':return <PesoSheet/>;
     case 'reset':return <ResetSheet/>;
     case 'import':return <ImportSheet data={sheet.data}/>;

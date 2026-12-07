@@ -8,6 +8,7 @@ Lema: «entrena · come · avanza». Idioma de la app: español (España).
 - Hechos los pasos 1 y 2 de la hoja de ruta: la app está en Vite + React + TypeScript y es una PWA instalable (ver `README.md` para la organización de carpetas).
 - Los datos siguen en `localStorage` con la clave `fitapp` y el mismo formato que el prototipo. Perfil tiene exportar/importar copia (`.json`).
 - Se publica en GitHub Pages con `.github/workflows/deploy.yml` al subir a `main`.
+- Añadido después: en el modo entreno se pueden añadir y eliminar series; cada entreno de fuerza guarda kg y reps por serie (`det`) y se puede abrir desde el historial.
 - Comandos: `npm run dev`, `npm run build` (incluye comprobación de tipos).
 
 ## Punto de partida
